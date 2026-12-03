@@ -324,8 +324,6 @@ main {
   padding-block-end: 10px;
   margin-block-end: 8px;
   border-block-end: 1px solid var(--line);
-  direction: rtl;
-  text-align: right;
 }
 .support__list {
   display: grid;
@@ -338,7 +336,6 @@ main {
   width: 100%;
   padding: 10px 6px;
   font-size: 13.5px;
-  direction: rtl;
   transition: background-color 0.2s;
 }
 .support__item .icon {
@@ -346,7 +343,7 @@ main {
 }
 .support__item span {
   flex: 1;
-  text-align: right;
+  text-align: start;
 }
 .support__item small {
   font-size: 11px;
@@ -447,10 +444,19 @@ a.support__item:hover {
   }
 }
 
-/* LTR page: Persian list items are right-to-left blocks, so restore icon-first order in the footer. */
-html[dir='ltr'] .footer__contact li {
-  flex-direction: row-reverse;
-  justify-content: flex-start;
+@media (max-width: 360px) {
+  .brandbar .logo {
+    gap: 6px;
+  }
+  .site-header .brandbar .logo__mark {
+    width: 24px;
+    height: 24px;
+  }
+  .site-header .brandbar .logo__word {
+    font-size: 16px;
+    letter-spacing: 0.18em;
+    margin-inline-end: -0.18em;
+  }
 }
 
 /* Login / account link in the top bar */
@@ -461,9 +467,6 @@ html[dir='ltr'] .footer__contact li {
 .topbar__links a[data-auth] .icon {
   width: 16px;
   height: 16px;
-}
-html[dir='ltr'] .topbar__links a[data-auth] {
-  flex-direction: row-reverse;
 }
 [hidden] {
   display: none !important;

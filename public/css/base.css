@@ -1,14 +1,7 @@
 /* base.css — fonts, design tokens, reset, typography, buttons, icons.
    Design source: the minimal white watch-store reference (white page, light-gray bands,
-   dark footer, small uppercase labels, script accent words).
-   All spacing uses logical properties, so setting dir="rtl" in config/site.js flips the layout. */
+   dark footer, small uppercase labels, script accent words). */
 
-@font-face {
-  font-family: 'Vazirmatn';
-  src: url('/fonts/Vazirmatn.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: swap;
-}
 @font-face {
   font-family: 'Oswald';
   src: url('/fonts/Oswald-400.woff2') format('woff2');
@@ -51,8 +44,8 @@
   --accent-ink: #ffffff;
 
   /* Type */
-  --font-body: 'Vazirmatn', 'Segoe UI', Tahoma, system-ui, sans-serif;
-  --font-head: 'Oswald', 'Vazirmatn', 'Arial Narrow', sans-serif;
+  --font-body: 'Segoe UI', system-ui, Arial, sans-serif;
+  --font-head: 'Oswald', 'Arial Narrow', 'Segoe UI', sans-serif;
   --font-script: 'Sacramento', 'Brush Script MT', cursive;
 
   /* Space and shape */
@@ -82,18 +75,10 @@ body {
   font-family: var(--font-body);
   font-size: 15px;
   line-height: 1.8;
-  text-align: left; /* page direction is LTR by request; see "Persian text" below */
+  text-align: start;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Persian text in an LTR page: each text block gets its own right-to-left direction so
-   punctuation lands on the correct side, while alignment still follows the page (left).
-   `:where()` keeps specificity at zero, so any component can override it.
-   When site.dir is 'rtl' this block is not used. */
-:where(html[dir='ltr']) :where(p, h1, h2, h3, h4, h5, h6, li, dt, dd, label, small, figcaption, legend) {
-  direction: rtl;
-  text-align: inherit;
-}
 .script,
 .ltr {
   direction: ltr;

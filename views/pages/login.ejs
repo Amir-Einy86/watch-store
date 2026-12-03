@@ -15,78 +15,78 @@
         <span class="auth-emblem"><%- include('../partials/logo', { markOnly: true }) %></span>
         <p class="auth-name"><%= site.brand.name %></p>
         <p class="auth-tagline"><%= site.brand.tagline %></p>
-        <h1 id="auth-title" class="auth-title">خوش آمدید</h1>
-        <p class="auth-lead">برای ادامه وارد حساب خود شوید</p>
+        <h1 id="auth-title" class="auth-title">Welcome</h1>
+        <p class="auth-lead">Sign in to explore the store.</p>
       </header>
 
-      <div class="auth-tabs" role="tablist" aria-label="روش ورود">
-        <button type="button" role="tab" id="tab-password" aria-selected="true" aria-controls="panel-password" data-auth-tab="password">نام کاربری</button>
-        <button type="button" role="tab" id="tab-sms" aria-selected="false" aria-controls="panel-sms" data-auth-tab="sms" tabindex="-1">پیامک</button>
+      <div class="auth-tabs" role="tablist" aria-label="Sign-in method">
+        <button type="button" role="tab" id="tab-password" aria-selected="true" aria-controls="panel-password" data-auth-tab="password">Password</button>
+        <button type="button" role="tab" id="tab-sms" aria-selected="false" aria-controls="panel-sms" data-auth-tab="sms" tabindex="-1">SMS</button>
       </div>
 
       <!-- Method 1: username + password -->
       <section id="panel-password" role="tabpanel" aria-labelledby="tab-password" data-auth-panel="password">
         <form data-password-form novalidate>
           <div class="auth-field">
-            <label class="sr-only" for="username">نام کاربری</label>
+            <label class="sr-only" for="username">Username</label>
             <div class="auth-input">
               <%- include('../partials/icon', { name: 'user' }) %>
-              <input id="username" name="username" type="text" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32" placeholder="نام کاربری" required>
+              <input id="username" name="username" type="text" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32" placeholder="Username" required>
             </div>
             <p class="field-error" data-username-error role="alert"></p>
           </div>
           <div class="auth-field">
-            <label class="sr-only" for="password">رمز عبور</label>
+            <label class="sr-only" for="password">Password</label>
             <div class="auth-input">
               <%- include('../partials/icon', { name: 'lock' }) %>
-              <input id="password" name="password" type="password" dir="ltr" autocomplete="current-password" maxlength="64" placeholder="رمز عبور" required>
-              <button type="button" class="auth-input__eye" data-toggle-password aria-label="نمایش رمز عبور" aria-pressed="false"><%- include('../partials/icon', { name: 'eye' }) %></button>
+              <input id="password" name="password" type="password" dir="ltr" autocomplete="current-password" maxlength="64" placeholder="Password" required>
+              <button type="button" class="auth-input__eye" data-toggle-password aria-label="Show password" aria-pressed="false"><%- include('../partials/icon', { name: 'eye' }) %></button>
             </div>
             <p class="field-error" data-password-error role="alert"></p>
           </div>
-          <button type="submit" class="auth-submit"><span data-password-label>ورود</span><%- include('../partials/icon', { name: 'arrow-right' }) %></button>
-          <p class="auth-alt"><button type="button" class="link-btn" data-forgot>رمز عبور را فراموش کرده‌اید؟</button></p>
+          <button type="submit" class="auth-submit"><span data-password-label>Sign in</span><%- include('../partials/icon', { name: 'arrow-right' }) %></button>
+          <p class="auth-alt"><button type="button" class="link-btn" data-forgot>Forgot your password?</button></p>
         </form>
       </section>
 
       <!-- Method 2: SMS code -->
       <section id="panel-sms" role="tabpanel" aria-labelledby="tab-sms" data-auth-panel="sms" hidden>
         <div data-step="phone">
-          <p class="auth-hint">شماره موبایل خود را وارد کنید تا کد تأیید برایتان پیامک شود.</p>
+          <p class="auth-hint">Use an Iranian mobile number in the format 09XXXXXXXXX to preview SMS sign-in.</p>
           <form data-phone-form novalidate>
             <div class="auth-field">
-              <label class="sr-only" for="phone">شماره موبایل</label>
+              <label class="sr-only" for="phone">Mobile number</label>
               <div class="auth-input">
                 <%- include('../partials/icon', { name: 'phone' }) %>
-                <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="09123456789" maxlength="20" required>
+                <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="09XXXXXXXXX" maxlength="20" required>
               </div>
               <p class="field-error" data-phone-error role="alert"></p>
             </div>
-            <button type="submit" class="auth-submit"><span>دریافت کد تأیید</span><%- include('../partials/icon', { name: 'arrow-right' }) %></button>
+            <button type="submit" class="auth-submit"><span>Get a demo code</span><%- include('../partials/icon', { name: 'arrow-right' }) %></button>
           </form>
         </div>
 
         <div data-step="otp" hidden>
-          <p class="auth-hint">کد ۶ رقمی برای <strong dir="ltr" data-phone-view></strong> ارسال شد.</p>
+          <p class="auth-hint">Demo number <strong dir="ltr" data-phone-view></strong>. Enter any six digits to continue.</p>
           <form data-otp-form novalidate>
-            <div class="otp" data-otp dir="ltr" role="group" aria-label="کد تأیید شش رقمی">
+            <div class="otp" data-otp dir="ltr" role="group" aria-label="Six-digit verification code">
               <% for (let i = 1; i <= 6; i++) { %>
-              <input type="text" inputmode="numeric" autocomplete="<%= i === 1 ? 'one-time-code' : 'off' %>" maxlength="1" aria-label="رقم <%= i %>" data-otp-digit>
+              <input type="text" inputmode="numeric" autocomplete="<%= i === 1 ? 'one-time-code' : 'off' %>" maxlength="1" aria-label="Digit <%= i %>" data-otp-digit>
               <% } %>
             </div>
             <p class="field-error" data-otp-error role="alert"></p>
-            <button type="submit" class="auth-submit"><span>ورود</span><%- include('../partials/icon', { name: 'arrow-right' }) %></button>
+            <button type="submit" class="auth-submit"><span>Sign in</span><%- include('../partials/icon', { name: 'arrow-right' }) %></button>
             <p class="auth-alt auth-alt--row">
-              <button type="button" class="link-btn" data-back>تغییر شماره</button>
-              <span><span data-timer></span> <button type="button" class="link-btn" data-resend disabled>ارسال مجدد کد</button></span>
+              <button type="button" class="link-btn" data-back>Change number</button>
+              <span><span data-timer></span> <button type="button" class="link-btn" data-resend disabled>Resend code</button></span>
             </p>
           </form>
         </div>
       </section>
 
-      <p class="demo-note"><%- include('../partials/icon', { name: 'info' }) %><span>نسخه نمایشی: پیامکی ارسال نمی‌شود، هر کد ۶ رقمی پذیرفته می‌شود و نام کاربری و رمز عبور بررسی واقعی نمی‌شوند. ورود واقعی در مرحله بک‌اند ساخته می‌شود.</span></p>
+      <p class="demo-note"><%- include('../partials/icon', { name: 'info' }) %><span>Demo mode. Use a sample username and password, or enter any six digits in the SMS flow. SMS delivery is disabled.</span></p>
     </div>
-    <p class="auth-foot">© 2026 <%= site.brand.name %></p>
+    <p class="auth-foot">© <%= new Date().getFullYear() %> <%= site.brand.name %></p>
   </div>
 </main>
 <%- include('../partials/foot') %>

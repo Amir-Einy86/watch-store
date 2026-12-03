@@ -39,8 +39,8 @@ export function init() {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       e.preventDefault();
       const other = tabs[(i + 1) % tabs.length];
+      selectTab(other.dataset.authTab, { focus: false });
       other.focus();
-      selectTab(other.dataset.authTab);
     });
   });
 
@@ -66,7 +66,7 @@ export function init() {
     const show = passInput.type === 'password';
     passInput.type = show ? 'text' : 'password';
     eye.setAttribute('aria-pressed', String(show));
-    eye.setAttribute('aria-label', show ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور');
+    eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
     eye.innerHTML = iconSvg(show ? 'eye-off' : 'eye');
   });
   pwForm.addEventListener('submit', (e) => {
@@ -75,19 +75,19 @@ export function init() {
     const password = passInput.value;
     let bad = null;
     if (!isValidUsername(username)) {
-      userError.textContent = 'نام کاربری ۳ تا ۳۲ کاراکتر و فقط شامل حروف انگلیسی، عدد، نقطه و _ باشد.';
+      userError.textContent = 'Use 3–32 characters: letters A–Z, numbers, periods, or underscores.';
       mark(userInput, true);
       bad = userInput;
     }
     if (!isValidPassword(password)) {
-      passError.textContent = 'رمز عبور باید حداقل ۶ کاراکتر باشد.';
+      passError.textContent = 'Use a password with 6–64 characters.';
       mark(passInput, true);
       bad = bad || passInput;
     }
     if (bad) return bad.focus();
     const submit = pwForm.querySelector('[type="submit"]');
     submit.disabled = true;
-    pwLabel.textContent = 'در حال ورود…';
+    pwLabel.textContent = 'Signing in…';
     setTimeout(() => {
       loginWithUsername(username);
       location.replace(next);
@@ -95,7 +95,7 @@ export function init() {
   });
   qs('[data-forgot]').addEventListener('click', () => {
     selectTab('sms');
-    toast('برای ورود، کد تأیید را با پیامک دریافت کنید. بازیابی رمز واقعی در مرحله بک‌اند ساخته می‌شود.', 'info');
+    toast('Password reset is unavailable in demo mode. Try the SMS sign-in tab.', 'info');
   });
 
   const stepPhone = qs('[data-step="phone"]');
@@ -123,7 +123,7 @@ export function init() {
     let left = RESEND_SECONDS;
     resendBtn.disabled = true;
     const tick = () => {
-      timerEl.textContent = left > 0 ? `ارسال مجدد تا ${formatNumber(left)} ثانیه دیگر` : '';
+      timerEl.textContent = left > 0 ? `Resend in ${formatNumber(left)}s` : '';
       if (left <= 0) {
         clearInterval(timer);
         resendBtn.disabled = false;
@@ -143,7 +143,7 @@ export function init() {
     e.preventDefault();
     const normalized = normalizePhone(phoneInput.value);
     if (!normalized) {
-      phoneError.textContent = 'شماره موبایل معتبر نیست؛ مثال: ۰۹۱۲۳۴۵۶۷۸۹';
+      phoneError.textContent = 'Enter an Iranian mobile number in the format 09XXXXXXXXX.';
       phoneInput.setAttribute('aria-invalid', 'true');
       phoneInput.focus();
       return;
@@ -183,13 +183,13 @@ export function init() {
     e.preventDefault();
     const code = digits.map((d) => d.value).join('');
     if (!isValidCode(code)) {
-      otpError.textContent = 'کد ۶ رقمی را کامل وارد کنید.';
+      otpError.textContent = 'Enter all six digits.';
       (digits.find((d) => !d.value) || digits[0]).focus();
       return;
     }
     const submit = otpForm.querySelector('[type="submit"]');
     submit.disabled = true;
-    submit.textContent = 'در حال ورود…';
+    submit.textContent = 'Signing in…';
     setTimeout(() => {
       login(phone);
       location.replace(next);
@@ -202,7 +202,7 @@ export function init() {
   });
 
   resendBtn.addEventListener('click', () => {
-    toast('کد جدید ارسال شد (نمایشی)', 'info');
+    toast('Demo code refreshed. Enter any six digits.', 'info');
     startTimer();
     digits[0].focus();
   });

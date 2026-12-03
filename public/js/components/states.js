@@ -26,7 +26,7 @@ function stateBox({ iconName, title, text, actions }) {
   ]);
 }
 
-export function emptyState({ title = 'نتیجه‌ای پیدا نشد', text, actionLabel, onAction }) {
+export function emptyState({ title = 'No results', text, actionLabel, onAction }) {
   return stateBox({
     iconName: 'search',
     title,
@@ -35,11 +35,11 @@ export function emptyState({ title = 'نتیجه‌ای پیدا نشد', text, 
   });
 }
 
-export function errorState({ text = 'دریافت اطلاعات با مشکل روبه‌رو شد.', onRetry }) {
+export function errorState({ text = 'We couldn’t load the results.', onRetry }) {
   return stateBox({
     iconName: 'alert',
-    title: 'خطا',
+    title: 'Something went wrong',
     text,
-    actions: onRetry ? [el('button', { type: 'button', class: 'btn btn--dark', text: 'تلاش دوباره', onclick: onRetry })] : [],
+    actions: onRetry ? [el('button', { type: 'button', class: 'btn btn--dark', text: 'Try again', onclick: onRetry })] : [],
   });
 }

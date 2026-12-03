@@ -1,10 +1,33 @@
+<%
+  // English presentation copy for the existing page routes.
+  const pageTitles = {
+    landing: 'Watch store',
+    login: 'Sign in',
+    product: 'Watch details',
+    cart: 'Cart',
+    account: 'Account',
+    'admin-dashboard': 'Dashboard | Admin',
+    'admin-products': 'Products | Admin',
+    'admin-inventory': 'Stock | Admin',
+    'admin-orders': 'Orders | Admin',
+    '404': 'Page not found',
+  };
+  const pageTitle = locals.category?.titleEn || pageTitles[locals.page];
+  const storefront = {
+    brand: { name: site.brand.name },
+    ...JSON.parse(include('display-settings')),
+    categories: Object.fromEntries(
+      Object.values(site.categories).map(({ key, titleEn }) => [key, { titleEn }])
+    ),
+  };
+%>
 <!doctype html>
-<html lang="<%= site.lang %>" dir="<%= site.dir %>">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><%= locals.title || site.brand.name %></title>
-  <meta name="description" content="<%= site.brand.name %> — ساعت مچی مردانه، زنانه و هوشمند">
+  <title><%= [pageTitle, site.brand.name].filter(Boolean).join(' | ') %></title>
+  <meta name="description" content="<%= site.brand.name %> — Shop men's watches, women's watches, and smartwatches">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/images/ui/favicon.svg" type="image/svg+xml">
   <script>document.documentElement.classList.add('js'); /* animations: JS is running */</script>
@@ -15,7 +38,7 @@
     (function () {
       try {
         if (!localStorage.getItem('timeless.session')) {
-          location.replace('/login?next=' + encodeURIComponent(location.pathname + location.search));
+          location.replace('/login?next=' + encodeURIComponent(location.pathname + location.search + location.hash));
         }
       } catch (e) {}
     })();
@@ -29,9 +52,9 @@
   <link rel="stylesheet" href="/css/luxe.css">
   <% if (String(locals.page).indexOf('admin') === 0) { %><link rel="stylesheet" href="/css/admin.css"><% } %>
   <link rel="stylesheet" href="/css/animations.css">
-  <script>window.SITE = <%- siteJson %>;</script>
+  <script>window.SITE = <%- JSON.stringify(storefront).replace(/</g, '\\u003c') %>;</script>
   <script src="/js/icons-data.js"></script>
 </head>
 <body data-page="<%= locals.page %>" data-theme="<%= locals.theme || 'default' %>"<% if (locals.slug) { %> data-slug="<%= slug %>"<% } %><% if (locals.category) { %> data-category="<%= category.key %>"<% } %>>
-<a class="skip-link" href="#main">پرش به محتوا</a>
+<a class="skip-link" href="#main">Skip to content</a>
 <% if (!locals.bare) { %><%- include('navbar') %><% } %>

@@ -7,7 +7,7 @@ import { renderPagination } from '../components/pagination.js';
 import { skeletonCards, emptyState, errorState } from '../components/states.js';
 import { listProducts, PAGE_SIZE } from '../services/productService.js';
 import { STRAP_LABELS } from '../data/products.js';
-import { formatNumber, parseAmount } from '../services/format.js';
+import { formatNumber, formatWatchCount, parseAmount } from '../services/format.js';
 
 export function init() {
   const category = document.body.dataset.category;
@@ -76,7 +76,7 @@ export function init() {
           afterChange();
         },
       });
-    strapRow.replaceChildren(make('', 'همه'), ...straps.map((s) => make(s, STRAP_LABELS[s])));
+    strapRow.replaceChildren(make('', 'All'), ...straps.map((s) => make(s, STRAP_LABELS[s])));
   }
 
   const hasFilters = () => Boolean(state.q || state.min !== null || state.max !== null || state.strap);
@@ -100,7 +100,7 @@ export function init() {
 
     if (state.min !== null && state.max !== null && state.min > state.max) {
       countEl.textContent = '';
-      showState(emptyState({ title: 'بازه قیمت معتبر نیست', text: 'حداقل قیمت نباید از حداکثر قیمت بیشتر باشد.', actionLabel: 'پاک کردن فیلترها', onAction: clearAll }));
+      showState(emptyState({ title: 'Invalid price range', text: 'The minimum price must be at or below the maximum.', actionLabel: 'Clear filters', onAction: clearAll }));
       grid.setAttribute('aria-busy', 'false');
       return;
     }
@@ -115,17 +115,17 @@ export function init() {
       syncInputs();
 
       if (!res.total) {
-        countEl.textContent = '۰ ساعت';
+        countEl.textContent = '0 watches';
         showState(
           emptyState({
-            text: hasFilters() ? 'فیلترها را تغییر دهید یا همه را پاک کنید.' : 'در این دسته هنوز ساعتی ثبت نشده است.',
-            actionLabel: hasFilters() ? 'پاک کردن فیلترها' : null,
+            text: hasFilters() ? 'Try adjusting or clearing your filters.' : 'There are no watches in this collection yet.',
+            actionLabel: hasFilters() ? 'Clear filters' : null,
             onAction: clearAll,
           })
         );
         return;
       }
-      countEl.textContent = `${formatNumber(res.total)} ساعت · صفحه ${formatNumber(res.page)} از ${formatNumber(res.pages)}`;
+      countEl.textContent = `${formatWatchCount(res.total)} · Page ${formatNumber(res.page)} of ${formatNumber(res.pages)}`;
       grid.replaceChildren(...res.items.map(productCard));
       renderPagination(pager, {
         page: res.page,
@@ -172,7 +172,7 @@ export function init() {
   [fMin, fMax].forEach((input) =>
     input.addEventListener('blur', () => {
       const n = parseAmount(input.value);
-      input.value = n === null ? '' : formatNumber(n); // show Persian digits with separators
+      input.value = n === null ? '' : formatNumber(n); // display the formatted price
     })
   );
   fSort.addEventListener('change', () => {

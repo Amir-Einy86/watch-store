@@ -93,10 +93,6 @@ body[data-page^='admin'] {
   height: 17px;
   margin-block-start: 3px;
 }
-html[dir='ltr'] .admin__banner {
-  flex-direction: row-reverse;
-  justify-content: flex-end;
-}
 .admin__content {
   display: block;
   padding: 30px 32px 64px;
@@ -371,6 +367,12 @@ html[dir='ltr'] .admin__banner {
 .modal::backdrop {
   background: rgba(0, 0, 0, 0.45);
 }
+.modal :is(input, select) {
+  background-color: var(--soft);
+}
+.modal :is(input, select):not(:hover, :focus) {
+  border-color: #929292;
+}
 .modal__form {
   display: grid;
   gap: 14px;
@@ -437,6 +439,10 @@ html[dir='ltr'] .admin__banner {
   }
 }
 @media (max-width: 520px) {
+  .admin__nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .kpis {
     grid-template-columns: 1fr;
   }

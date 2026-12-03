@@ -4,9 +4,9 @@ import { qs, qsa, el, readQuery, writeQuery } from '../components/dom.js';
 import { productCard } from '../components/productCard.js';
 import { renderPagination } from '../components/pagination.js';
 import { initCarousel } from '../components/carousel.js';
-import { skeletonCards, errorState } from '../components/states.js';
+import { skeletonCards, emptyState, errorState } from '../components/states.js';
 import { listProducts, getFeatured, countByCategory, PAGE_SIZE } from '../services/productService.js';
-import { formatNumber } from '../services/format.js';
+import { formatNumber, formatWatchCount } from '../services/format.js';
 
 const CATEGORIES = ['men', 'women', 'smart'];
 
@@ -22,7 +22,7 @@ export function init() {
 
   // Counters on the three cards.
   const counts = countByCategory();
-  qsa('[data-count]', section).forEach((n) => (n.textContent = `${formatNumber(counts[n.dataset.count] || 0)} مدل`));
+  qsa('[data-count]', section).forEach((n) => (n.textContent = formatWatchCount(counts[n.dataset.count] || 0)));
 
   const params = readQuery();
   const state = {
@@ -35,13 +35,13 @@ export function init() {
     const mine = ++seq;
     grid.setAttribute('aria-busy', 'true');
     grid.replaceChildren(skeletonCards(PAGE_SIZE));
-    meta.textContent = 'در حال بارگذاری…';
+    meta.textContent = 'Loading…';
     try {
       const res = await listProducts({ category: state.category, page: state.page, limit: PAGE_SIZE });
       if (mine !== seq) return; // an older request finished late
       state.page = res.page;
-      grid.replaceChildren(...res.items.map(productCard));
-      meta.textContent = `صفحه ${formatNumber(res.page)} از ${formatNumber(res.pages)} · ${formatNumber(res.total)} مدل`;
+      grid.replaceChildren(...(res.items.length ? res.items.map(productCard) : [emptyState({ title: 'No watches in this collection yet' })]));
+      meta.textContent = `Page ${formatNumber(res.page)} of ${formatNumber(res.pages)} · ${formatWatchCount(res.total)}`;
       renderPagination(pager, {
         page: res.page,
         pages: res.pages,
@@ -82,7 +82,7 @@ export function init() {
     const tab = tabs.find((t) => t.dataset.category === category);
     catalog.dataset.theme = category;
     catalog.setAttribute('aria-labelledby', tab.id);
-    title.textContent = window.SITE.categories[category].titleFa;
+    title.textContent = window.SITE.categories[category].titleEn;
     allLink.href = `/watches/${category}`;
     if (updateUrl) sync();
     load();

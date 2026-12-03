@@ -11,38 +11,38 @@ import * as cart from '../services/cartService.js';
 function emptyCart() {
   return el('div', { class: 'state__box' }, [
     el('span', { class: 'state__icon', html: icon('bag', 'icon--lg') }),
-    el('h2', { class: 'state__title', text: 'سبد خرید شما خالی است' }),
-    el('p', { class: 'state__text', text: 'ساعت مورد علاقه‌تان را انتخاب کنید و به سبد اضافه کنید.' }),
-    el('div', { class: 'state__actions' }, el('a', { class: 'btn btn--dark', href: '/#collections', text: 'دیدن مجموعه‌ها' })),
+    el('h2', { class: 'state__title', text: 'Your cart is empty' }),
+    el('p', { class: 'state__text', text: 'Explore the collections to find a watch to add.' }),
+    el('div', { class: 'state__actions' }, el('a', { class: 'btn btn--dark', href: '/#collections', text: 'Explore collections' })),
   ]);
 }
 
 function lineNode(line, p, rerender) {
   const limit = Math.min(cart.MAX_QTY, p.stock);
-  const minus = el('button', { type: 'button', class: 'qty__btn', 'aria-label': `کم کردن تعداد ${p.name}`, disabled: line.qty <= 1, html: icon('minus') });
-  const plus = el('button', { type: 'button', class: 'qty__btn', 'aria-label': `زیاد کردن تعداد ${p.name}`, disabled: line.qty >= limit, html: icon('plus') });
+  const minus = el('button', { type: 'button', class: 'qty__btn', 'aria-label': `Decrease quantity for ${p.name}`, disabled: line.qty <= 1, html: icon('minus') });
+  const plus = el('button', { type: 'button', class: 'qty__btn', 'aria-label': `Increase quantity for ${p.name}`, disabled: line.qty >= limit, html: icon('plus') });
   minus.addEventListener('click', () => {
     cart.setQty(p.id, line.qty - 1);
     rerender();
   });
   plus.addEventListener('click', () => {
-    if (line.qty >= limit) return toast(`حداکثر تعداد مجاز ${formatNumber(limit)} عدد است`, 'info');
+    if (line.qty >= limit) return toast(`Cart limit for this watch is ${formatNumber(limit)}.`, 'info');
     cart.setQty(p.id, line.qty + 1);
     rerender();
   });
-  const remove = el('button', { type: 'button', class: 'cart-line__remove', 'aria-label': `حذف ${p.name} از سبد`, html: `${icon('trash')}<span>حذف</span>` });
+  const remove = el('button', { type: 'button', class: 'cart-line__remove', 'aria-label': `Remove ${p.name} from cart`, html: `${icon('trash')}<span>Remove</span>` });
   remove.addEventListener('click', () => {
     cart.remove(p.id);
-    toast('از سبد خرید حذف شد', 'info');
+    toast('Removed from cart', 'info');
     rerender();
   });
 
   return el('li', { class: 'cart-line' }, [
     el('a', { class: 'cart-line__media', href: `/product/${p.slug}`, 'aria-hidden': 'true', tabindex: '-1' }, productMedia(p, { width: 84, height: 100 })),
     el('div', { class: 'cart-line__body' }, [
-      el('a', { class: 'cart-line__name ltr', href: `/product/${p.slug}`, text: p.name }),
+      el('a', { class: 'cart-line__name', dir: 'auto', href: `/product/${p.slug}`, text: p.name }),
       el('p', { class: 'cart-line__unit', text: formatToman(p.price) }),
-      el('div', { class: 'cart-line__ctrl' }, [el('div', { class: 'qty', role: 'group', 'aria-label': 'تعداد' }, [minus, el('output', { class: 'qty__value', text: formatNumber(line.qty) }), plus]), remove]),
+      el('div', { class: 'cart-line__ctrl' }, [el('div', { class: 'qty', role: 'group', 'aria-label': 'Quantity' }, [minus, el('output', { class: 'qty__value', text: formatNumber(line.qty) }), plus]), remove]),
     ]),
     el('p', { class: 'cart-line__total', text: formatToman(p.price * line.qty) }),
   ]);
@@ -66,25 +66,25 @@ export function init() {
     const total = lines.reduce((sum, { line, p }) => sum + p.price * line.qty, 0);
     const units = lines.reduce((sum, { line }) => sum + line.qty, 0);
 
-    const clear = el('button', { type: 'button', class: 'link-btn cart__clear', text: 'خالی کردن سبد' });
+    const clear = el('button', { type: 'button', class: 'link-btn cart__clear', text: 'Clear cart' });
     clear.addEventListener('click', () => {
       cart.clear();
-      toast('سبد خرید خالی شد', 'info');
+      toast('Cart cleared', 'info');
       render();
     });
-    const checkout = el('button', { type: 'button', class: 'btn btn--dark btn--wide', text: 'ادامه خرید (نمایشی)' });
-    checkout.addEventListener('click', () => toast('ثبت سفارش واقعی در مرحله بک‌اند ساخته می‌شود.', 'info'));
+    const checkout = el('button', { type: 'button', class: 'btn btn--dark btn--wide', text: 'Preview checkout' });
+    checkout.addEventListener('click', () => toast('Demo mode. Orders and payments are disabled.', 'info'));
 
     root.replaceChildren(
       el('div', { class: 'cart' }, [
         el('div', { class: 'cart__lines' }, [el('ul', {}, lines.map(({ line, p }) => lineNode(line, p, render))), el('div', { class: 'cart__tools' }, clear)]),
-        el('aside', { class: 'cart-summary', 'aria-label': 'خلاصه سبد' }, [
-          el('h2', { class: 'cart-summary__title', text: 'خلاصه سفارش' }),
-          el('p', { class: 'cart-summary__row' }, [el('span', { text: 'تعداد کالا' }), el('strong', { text: formatNumber(units) })]),
-          el('p', { class: 'cart-summary__row' }, [el('span', { text: 'هزینه ارسال' }), el('span', { class: 'muted', text: 'در مرحله بعد' })]),
-          el('p', { class: 'cart-summary__row cart-summary__row--total' }, [el('span', { text: 'جمع کل' }), el('strong', { text: formatToman(total) })]),
+        el('aside', { class: 'cart-summary', 'aria-label': 'Cart summary' }, [
+          el('h2', { class: 'cart-summary__title', text: 'Order summary' }),
+          el('p', { class: 'cart-summary__row' }, [el('span', { text: 'Items' }), el('strong', { text: formatNumber(units) })]),
+          el('p', { class: 'cart-summary__row' }, [el('span', { text: 'Shipping' }), el('span', { class: 'muted', text: 'Unavailable in demo' })]),
+          el('p', { class: 'cart-summary__row cart-summary__row--total' }, [el('span', { text: 'Total' }), el('strong', { text: formatToman(total) })]),
           checkout,
-          el('a', { class: 'link-arrow cart-summary__more', href: '/#collections' }, ['ادامه خرید ', el('span', { html: icon('arrow-right') })]),
+          el('a', { class: 'link-arrow cart-summary__more', href: '/#collections' }, ['Continue shopping ', el('span', { html: icon('arrow-right') })]),
         ]),
       ])
     );

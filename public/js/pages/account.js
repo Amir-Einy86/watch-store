@@ -8,7 +8,7 @@ import * as wishlist from '../services/wishlistService.js';
 export function init() {
   const session = getSession();
   const label = qs('[data-account-label]');
-  if (label) label.textContent = session?.username ? 'نام کاربری' : 'شماره موبایل';
+  if (label) label.textContent = session?.username ? 'Username' : 'Mobile number';
   qs('[data-account-phone]').textContent = session?.phone || session?.username || '—';
 
   qs('[data-logout]').addEventListener('click', () => {

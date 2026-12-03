@@ -12,23 +12,23 @@ import * as cart from '../services/cartService.js';
 import * as wishlist from '../services/wishlistService.js';
 
 function stockInfo(p) {
-  if (p.stock <= 0) return { text: 'ناموجود', cls: 'is-out' };
-  if (p.stock <= 3) return { text: `تنها ${formatNumber(p.stock)} عدد باقی مانده`, cls: 'is-low' };
-  return { text: 'موجود', cls: 'is-in' };
+  if (p.stock <= 0) return { text: 'Out of stock', cls: 'is-out' };
+  if (p.stock <= 3) return { text: `Only ${formatNumber(p.stock)} left`, cls: 'is-low' };
+  return { text: 'In stock', cls: 'is-in' };
 }
 
 function specRows(p) {
-  const rows = [['دسته‌بندی', window.SITE.categories[p.category]?.titleFa]];
-  if (p.brand) rows.unshift(['برند', p.brand]);
-  if (p.strapType) rows.push(['نوع بند', STRAP_LABELS[p.strapType]]);
+  const rows = [['Collection', window.SITE.categories[p.category]?.titleEn]];
+  if (p.brand) rows.unshift(['Brand', p.brand]);
+  if (p.strapType) rows.push(['Strap type', STRAP_LABELS[p.strapType]]);
   return rows.filter(([, v]) => v);
 }
 
 function buildQuantity(max) {
   let qty = 1;
   const value = el('output', { class: 'qty__value', 'aria-live': 'polite', text: formatNumber(qty) });
-  const minus = el('button', { type: 'button', class: 'qty__btn', 'aria-label': 'کم کردن تعداد', html: icon('minus') });
-  const plus = el('button', { type: 'button', class: 'qty__btn', 'aria-label': 'زیاد کردن تعداد', html: icon('plus') });
+  const minus = el('button', { type: 'button', class: 'qty__btn', 'aria-label': 'Decrease quantity', html: icon('minus') });
+  const plus = el('button', { type: 'button', class: 'qty__btn', 'aria-label': 'Increase quantity', html: icon('plus') });
   const sync = () => {
     value.textContent = formatNumber(qty);
     minus.disabled = qty <= 1;
@@ -43,7 +43,7 @@ function buildQuantity(max) {
     sync();
   });
   sync();
-  return { node: el('div', { class: 'qty', role: 'group', 'aria-label': 'تعداد' }, [minus, value, plus]), get: () => qty };
+  return { node: el('div', { class: 'qty', role: 'group', 'aria-label': 'Quantity' }, [minus, value, plus]), get: () => qty };
 }
 
 function renderProduct(p) {
@@ -56,32 +56,32 @@ function renderProduct(p) {
     type: 'button',
     class: `heart-btn${wishlist.has(p.id) ? ' is-on' : ''}`,
     'aria-pressed': String(wishlist.has(p.id)),
-    'aria-label': 'افزودن به علاقه‌مندی‌ها',
+    'aria-label': 'Wishlist',
     html: icon('heart'),
   });
   heart.addEventListener('click', () => {
     const on = wishlist.toggle(p.id);
     heart.classList.toggle('is-on', on);
     heart.setAttribute('aria-pressed', String(on));
-    toast(on ? 'به علاقه‌مندی‌ها اضافه شد' : 'از علاقه‌مندی‌ها حذف شد', on ? 'success' : 'info');
+    toast(on ? 'Added to wishlist' : 'Removed from wishlist', on ? 'success' : 'info');
   });
 
-  const add = el('button', { type: 'button', class: 'btn btn--dark btn--wide', disabled: out, text: out ? 'ناموجود' : 'افزودن به سبد خرید' });
+  const add = el('button', { type: 'button', class: 'btn btn--dark btn--wide', disabled: out, text: out ? 'Out of stock' : 'Add to cart' });
   add.addEventListener('click', () => {
     const res = cart.add(p.id, quantity.get());
-    if (res.ok) toast('به سبد خرید اضافه شد', 'success');
-    else if (res.reason === 'limit') toast(`حداکثر تعداد مجاز این محصول در سبد ${formatNumber(res.qty)} عدد است`, 'info');
-    else toast('این محصول ناموجود است', 'error');
+    if (res.ok) toast('Added to cart', 'success');
+    else if (res.reason === 'limit') toast(`Cart limit for this watch is ${formatNumber(res.qty)}.`, 'info');
+    else toast('This watch is out of stock.', 'error');
   });
 
   return el('div', { class: 'product-detail' }, [
     el('div', { class: 'product-detail__media' }, productMedia(p, { width: 420, height: 520 })),
     el('div', { class: 'product-detail__info' }, [
-      p.brand ? el('p', { class: 'eyebrow ltr', text: p.brand }) : null,
-      el('h1', { class: 'product-detail__name', text: p.name }),
+      p.brand ? el('p', { class: 'eyebrow', dir: 'auto', text: p.brand }) : null,
+      el('h1', { class: 'product-detail__name', dir: 'auto', text: p.name }),
       el('p', { class: 'product-detail__price', text: formatToman(p.price) }),
       el('p', { class: `stock ${stock.cls}`, text: stock.text }),
-      el('p', { class: 'product-detail__desc', text: p.description || 'توضیحات این محصول به‌زودی اضافه می‌شود.' }),
+      el('p', { class: 'product-detail__desc', dir: 'auto', text: p.description || 'Product description coming soon.' }),
       el(
         'dl',
         { class: 'specs' },
@@ -90,7 +90,7 @@ function renderProduct(p) {
       el('div', { class: 'product-detail__buy' }, [out ? null : quantity.node, add, heart]),
       el('p', { class: 'demo-note demo-note--inline' }, [
         el('span', { html: icon('info') }),
-        el('span', { text: 'قیمت و موجودی نمونه‌اند و فقط برای نمایش استفاده می‌شوند.' }),
+        el('span', { text: 'Demo mode. Price and stock are sample values.' }),
       ]),
     ]),
   ]);
@@ -105,11 +105,12 @@ export async function init() {
   try {
     const p = await getProductBySlug(slug);
     if (!p) {
+      document.title = `Watch not found | ${window.SITE.brand.name}`;
       view.replaceChildren(
         el('div', { class: 'state__box' }, [
-          el('h1', { class: 'state__title', text: 'این محصول پیدا نشد' }),
-          el('p', { class: 'state__text', text: 'ممکن است حذف یا غیرفعال شده باشد.' }),
-          el('a', { class: 'btn btn--dark', href: '/', text: 'بازگشت به خانه' }),
+          el('h1', { class: 'state__title', text: 'Watch not found' }),
+          el('p', { class: 'state__text', text: 'This watch may have been removed from the catalogue.' }),
+          el('a', { class: 'btn btn--dark', href: '/', text: 'Back to home' }),
         ])
       );
       return;
@@ -118,11 +119,11 @@ export async function init() {
     document.title = `${p.name} | ${window.SITE.brand.name}`;
     document.body.dataset.theme = p.category;
     crumb.replaceChildren(
-      el('a', { href: '/', text: 'خانه' }),
+      el('a', { href: '/', text: 'Home' }),
       el('span', { 'aria-hidden': 'true', text: '/' }),
-      el('a', { href: `/watches/${p.category}`, text: cat.titleFa }),
+      el('a', { href: `/watches/${p.category}`, text: cat.titleEn }),
       el('span', { 'aria-hidden': 'true', text: '/' }),
-      el('span', { 'aria-current': 'page', class: 'ltr', text: p.name })
+      el('span', { 'aria-current': 'page', dir: 'auto', text: p.name })
     );
     view.replaceChildren(renderProduct(p));
 

@@ -52,7 +52,7 @@ function initHeader() {
   const setOpen = (open) => {
     nav.classList.toggle('is-open', open);
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? 'بستن منو' : 'باز کردن منو');
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
   };
   toggle.addEventListener('click', () => setOpen(!nav.classList.contains('is-open')));
   nav.addEventListener('click', (e) => e.target.closest('a') && setOpen(false));
@@ -91,7 +91,7 @@ function initSearch() {
     const found = await searchProducts(q, 6);
     if (input.value.trim() !== q) return; // a newer search is running
     if (!found.length) {
-      results.append(el('li', { class: 'search-overlay__empty', text: 'ساعتی با این نام پیدا نشد.' }));
+      results.append(el('li', { class: 'search-overlay__empty', text: 'No watches match your search.' }));
       return;
     }
     found.forEach((p) =>
@@ -99,7 +99,7 @@ function initSearch() {
         el('li', {}, [
           el('a', { class: 'search-result', href: `/product/${p.slug}` }, [
             el('span', { class: 'search-result__img' }, productMedia(p, { width: 48, height: 56 })),
-            el('span', { class: 'search-result__name', text: p.name }),
+            el('span', { class: 'search-result__name', dir: 'auto', text: p.name }),
             el('span', { class: 'search-result__price', text: formatToman(p.price) }),
           ]),
         ])

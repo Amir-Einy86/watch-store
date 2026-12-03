@@ -1,46 +1,54 @@
+<%
+  const { currency } = JSON.parse(include('../partials/display-settings'));
+  const collectionIntro = {
+    men: 'Explore dress watches, everyday classics, and sport chronographs.',
+    women: 'Explore elegant dress watches and pieces for everyday wear.',
+    smart: 'Explore smartwatches for fitness, notifications, and everyday use.',
+  };
+%>
 <%- include('../partials/head') %>
 <main id="main">
 
   <section class="cat-hero" aria-labelledby="cat-title">
     <div class="container">
-      <nav class="breadcrumb" aria-label="مسیر صفحه">
-        <a href="/">خانه</a><span aria-hidden="true">/</span><span aria-current="page"><%= category.titleFa %></span>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page"><%= category.titleEn %></span>
       </nav>
       <div class="cat-hero__body">
         <p class="script cat-hero__script" aria-hidden="true"><%= category.script %></p>
-        <h1 id="cat-title" class="cat-hero__title"><%= category.titleFa %></h1>
-        <p class="cat-hero__lead"><%= category.blurb %></p>
+        <h1 id="cat-title" class="cat-hero__title"><%= category.titleEn %></h1>
+        <p class="cat-hero__lead"><%= collectionIntro[category.key] %></p>
       </div>
     </div>
   </section>
 
-  <section class="container catalog-page" aria-label="فهرست محصولات">
+  <section class="container catalog-page" aria-label="Product catalogue">
     <form class="filters" data-filters novalidate>
       <div class="field field--search">
-        <label for="f-q">جستجوی نام</label>
-        <input id="f-q" name="q" type="search" placeholder="مثلاً Seiko" autocomplete="off">
+        <label for="f-q">Search by name</label>
+        <input id="f-q" name="q" type="search" dir="auto" placeholder="e.g. Seiko" autocomplete="off">
       </div>
       <div class="field">
-        <label for="f-min">حداقل قیمت (<%= site.currency %>)</label>
-        <input id="f-min" name="min" type="text" inputmode="numeric" placeholder="۰" autocomplete="off">
+        <label for="f-min">Min. price (<%= currency %>)</label>
+        <input id="f-min" name="min" type="text" inputmode="numeric" placeholder="0" autocomplete="off">
       </div>
       <div class="field">
-        <label for="f-max">حداکثر قیمت (<%= site.currency %>)</label>
-        <input id="f-max" name="max" type="text" inputmode="numeric" placeholder="بدون سقف" autocomplete="off">
+        <label for="f-max">Max. price (<%= currency %>)</label>
+        <input id="f-max" name="max" type="text" inputmode="numeric" placeholder="No limit" autocomplete="off">
       </div>
       <div class="field">
-        <label for="f-sort">مرتب‌سازی</label>
+        <label for="f-sort">Sort by</label>
         <select id="f-sort" name="sort">
-          <option value="">پیش‌فرض</option>
-          <option value="price-asc">ارزان‌ترین</option>
-          <option value="price-desc">گران‌ترین</option>
+          <option value="">Default</option>
+          <option value="price-asc">Price low to high</option>
+          <option value="price-desc">Price high to low</option>
         </select>
       </div>
       <fieldset class="chips" data-strap-group hidden>
-        <legend>نوع بند</legend>
+        <legend>Strap type</legend>
         <div class="chips__row" data-strap-chips></div>
       </fieldset>
-      <button type="button" class="btn btn--ghost" data-clear>پاک کردن فیلترها</button>
+      <button type="button" class="btn btn--ghost" data-clear>Clear filters</button>
     </form>
 
     <div class="result-bar">
@@ -51,7 +59,7 @@
 
     <div class="state" data-state hidden></div>
 
-    <nav class="pagination" data-pagination aria-label="صفحه‌بندی محصولات"></nav>
+    <nav class="pagination" data-pagination aria-label="Product pages"></nav>
   </section>
 
 </main>

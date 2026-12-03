@@ -3,12 +3,13 @@
   "version": "0.3.0",
   "description": "TIMELESS watch store (men's, women's, smart) - Express + EJS + MongoDB (Mongoose), MVC.",
   "main": "server.js",
-"scripts": {
-  "start": "node --env-file=.env server.js",
-  "dev": "node --watch --env-file=.env server.js",
-  "seed": "node --env-file=.env seeds/seedProducts.js",
-  "postinstall": "node scripts/copy-fonts.js"
-},
+  "scripts": {
+    "start": "node --env-file=.env server.js",
+    "dev": "node --watch --env-file=.env server.js",
+    "demo": "node --env-file=.env.example -e \"require('./app').listen(3000, '127.0.0.1', () => console.log('TIMELESS demo at http://127.0.0.1:3000'))\"",
+    "seed": "node --env-file=.env seeds/seedProducts.js",
+    "postinstall": "node scripts/copy-fonts.js"
+  },
   "engines": {
     "node": ">=20.6"
   },

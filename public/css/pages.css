@@ -15,10 +15,6 @@
   font-size: 17px;
   font-weight: 600;
 }
-.section-sub {
-  font-weight: 400;
-  color: var(--muted);
-}
 
 /* ---------- Hero ---------- */
 .hero {
@@ -173,12 +169,6 @@
   margin-block-end: 16px;
   direction: ltr;
   text-align: left;
-}
-.about-card__fa {
-  font-family: var(--font-body);
-  font-size: 20px;
-  font-weight: 500;
-  color: var(--muted);
 }
 .about-card__intro p {
   font-size: 14px;
@@ -403,8 +393,8 @@
   padding-inline-end: 34px;
 }
 .field input[inputmode='numeric'] {
-  direction: rtl;
-  text-align: left;
+  direction: ltr;
+  text-align: start;
 }
 
 .chips {
@@ -594,8 +584,7 @@
   font-size: 30px;
   font-weight: 700;
   line-height: 1.35;
-  direction: ltr;
-  text-align: left;
+  text-align: start;
 }
 .product-detail__price {
   font-size: 24px;
@@ -1200,9 +1189,6 @@
   width: 16px;
   height: 16px;
 }
-html[dir='ltr'] .auth-submit {
-  flex-direction: row-reverse;
-}
 .auth-alt {
   margin-block-start: 14px;
   text-align: center;
@@ -1331,17 +1317,6 @@ html[dir='ltr'] .auth-submit {
   }
 }
 
-/* ---------- LTR page: restore left-to-right order inside Persian text blocks ----------
-   (<p> and <li> are right-to-left blocks, which would mirror flex/grid rows inside them.) */
-html[dir='ltr'] .cart-line {
-  direction: ltr;
-}
-html[dir='ltr'] :is(.demo-note, .demo-banner, .account-card__row, .cart-summary__row) {
-  flex-direction: row-reverse;
-}
-html[dir='ltr'] :is(.demo-note, .demo-banner, .account-card__row) {
-  justify-content: flex-start;
-}
 .stock {
   justify-self: start;
 }

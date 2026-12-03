@@ -1,32 +1,40 @@
-// Number and text helpers (Persian digits, toman formatting).
-const FA = '۰۱۲۳۴۵۶۷۸۹';
-const AR = '٠١٢٣٤٥٦٧٨٩';
+// Display settings are independent of the stored amount and timestamp.
+const { locale = 'en-GB', timeZone, currency = 'toman' } = window.SITE ?? {};
+const numberFormat = new Intl.NumberFormat(locale, { numberingSystem: 'latn' });
+const dateFormat = new Intl.DateTimeFormat(locale, {
+  calendar: 'gregory',
+  numberingSystem: 'latn',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: timeZone ?? undefined,
+});
 
-/** Converts Persian/Arabic digits to English digits ("۰۹۱۲" -> "0912"). */
+/** Accept Arabic-Indic and Eastern Arabic-Indic digits in pasted input. */
 export function normalizeDigits(value) {
-  return String(value ?? '').replace(/[۰-۹٠-٩]/g, (d) => {
-    const i = FA.indexOf(d);
-    return String(i > -1 ? i : AR.indexOf(d));
-  });
+  return String(value ?? '').replace(/[\u0660-\u0669\u06f0-\u06f9]/g, (digit) => String(digit.charCodeAt(0) & 0x0f));
 }
 
-/** Formats a number with Persian digits and separators: 1250000 -> "۱٬۲۵۰٬۰۰۰". */
 export function formatNumber(n) {
-  return Number(n).toLocaleString('fa-IR');
+  return numberFormat.format(n);
+}
+
+export function formatWatchCount(n) {
+  return `${formatNumber(n)} ${n === 1 ? 'watch' : 'watches'}`;
 }
 
 export function formatToman(n) {
-  return `${formatNumber(n)} ${window.SITE?.currency || 'تومان'}`;
+  return `${formatNumber(n)} ${currency}`;
 }
 
-/** Parses user input like "۱۲٬۰۰۰٬۰۰۰" or "12,000,000" into a number (or null). */
+/** Parse a whole amount with optional grouping separators. */
 export function parseAmount(value) {
-  const digits = normalizeDigits(value).replace(/[^\d]/g, '');
-  return digits === '' ? null : Number(digits);
+  const digits = normalizeDigits(value).replace(/[,\s\u066c]/g, '');
+  return /^\d+$/.test(digits) ? Number(digits) : null;
 }
 
 export function formatDate(ts) {
-  return new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(new Date(ts));
+  return dateFormat.format(new Date(ts));
 }
 
 export function maskPhone(phone) {

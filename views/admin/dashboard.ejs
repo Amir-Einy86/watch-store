@@ -1,15 +1,15 @@
 <%- include('../partials/head') %>
 <%- include('../partials/admin-start') %>
-      <h1 class="page-title">داشبورد</h1>
+      <h1 class="page-title">Dashboard</h1>
       <div class="kpis" data-kpis></div>
       <div class="admin-grid">
         <section class="panel" aria-labelledby="p-status">
-          <h2 id="p-status" class="panel__title">سفارش‌ها بر اساس وضعیت</h2>
+          <h2 id="p-status" class="panel__title">Orders by status</h2>
           <div data-status-bars></div>
         </section>
         <section class="panel" aria-labelledby="p-recent">
-          <h2 id="p-recent" class="panel__title">آخرین سفارش‌ها</h2>
-          <div class="table-wrap" data-recent-orders></div>
+          <h2 id="p-recent" class="panel__title">Recent orders</h2>
+          <div class="table-wrap" data-recent-orders tabindex="0" role="region" aria-labelledby="p-recent"></div>
         </section>
       </div>
 <%- include('../partials/admin-end') %>

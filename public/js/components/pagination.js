@@ -26,19 +26,19 @@ export function renderPagination(container, { page, pages, onChange }) {
   const go = (n) => () => onChange(n);
 
   container.append(
-    el('button', { type: 'button', class: 'page-btn page-btn--nav', disabled: page <= 1, onclick: go(page - 1), html: `${icon('chev-left')}<span>صفحه قبل</span>` }),
+    el('button', { type: 'button', class: 'page-btn page-btn--nav', disabled: page <= 1, onclick: go(page - 1), html: `${icon('chev-left')}<span>Previous</span>` }),
     ...pageList(page, pages).map((n) =>
       n === '…'
         ? el('span', { class: 'page-gap', 'aria-hidden': 'true', text: '…' })
         : el('button', {
             type: 'button',
             class: `page-btn${n === page ? ' is-current' : ''}`,
-            'aria-label': `صفحه ${formatNumber(n)}`,
+            'aria-label': `Page ${formatNumber(n)}`,
             'aria-current': n === page ? 'page' : false,
             onclick: go(n),
             text: formatNumber(n),
           })
     ),
-    el('button', { type: 'button', class: 'page-btn page-btn--nav', disabled: page >= pages, onclick: go(page + 1), html: `<span>صفحه بعد</span>${icon('chev-right')}` })
+    el('button', { type: 'button', class: 'page-btn page-btn--nav', disabled: page >= pages, onclick: go(page + 1), html: `<span>Next</span>${icon('chev-right')}` })
   );
 }

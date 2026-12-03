@@ -24,8 +24,8 @@ coverage/
 Thumbs.db
 desktop.ini
 
-# Kept only on this computer (not sent to GitHub)
-/README.md
+# Private project notes and local copy
+/EXPLAIN.md
 /watch online store/
 
 # Editors

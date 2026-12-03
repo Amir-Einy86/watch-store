@@ -13,10 +13,10 @@
 //  - Smart watches have no photos yet; the UI shows an image icon instead.
 
 export const STRAP_LABELS = {
-  leather: 'چرمی',
-  steel: 'استیل',
-  silicone: 'سیلیکونی',
-  fabric: 'پارچه‌ای',
+  leather: 'Leather',
+  steel: 'Steel',
+  silicone: 'Silicone',
+  fabric: 'Fabric',
 };
 
 export const CATEGORY_ORDER = ['men', 'women', 'smart'];
@@ -84,7 +84,7 @@ const smart = SMART_PRICES.map((price, i) => {
   return {
     id: `smart-${n}`,
     slug: `smart-watch-${n}`,
-    name: `ساعت هوشمند ${n}`,
+    name: `Smartwatch ${n}`,
     brand: null,
     category: 'smart',
     price,

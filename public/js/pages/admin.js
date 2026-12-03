@@ -14,7 +14,7 @@ import { formatToman, formatNumber, formatDate, parseAmount, maskPhone } from '.
 const LOW_STOCK = 4; // fewer than this = "low"
 const statusLabel = (key) => ORDER_STATUSES.find((s) => s.key === key)?.label || key;
 const allProducts = () => catalogSync({ includeInactive: true });
-const categoryTitle = (key) => window.SITE.categories[key]?.titleFa || key;
+const categoryTitle = (key) => window.SITE.categories[key]?.titleEn || key;
 
 /** Demo orders always use the ORIGINAL catalog prices, like a real order snapshot would. */
 function getOrders() {
@@ -25,10 +25,10 @@ function getOrders() {
 function pill(text, tone) {
   return el('span', { class: `pill pill--${tone}`, text });
 }
-const stockPill = (stock) => (stock <= 0 ? pill('ناموجود', 'danger') : stock < LOW_STOCK ? pill('کم‌موجود', 'warn') : pill('موجود', 'ok'));
+const stockPill = (stock) => (stock <= 0 ? pill('Out of stock', 'danger') : stock < LOW_STOCK ? pill('Low stock', 'warn') : pill('In stock', 'ok'));
 const orderTone = { new: 'info', processing: 'warn', shipped: 'info', delivered: 'ok', canceled: 'danger' };
 
-function table(headers, rows, { empty = 'موردی برای نمایش وجود ندارد.' } = {}) {
+function table(headers, rows, { empty = 'Nothing to display yet.' } = {}) {
   if (!rows.length) return el('p', { class: 'table-empty', text: empty });
   return el('table', { class: 'table' }, [
     el('thead', {}, el('tr', {}, headers.map((h) => el('th', { scope: 'col', text: h })))),
@@ -46,10 +46,10 @@ function initDashboard() {
 
   const kpi = (label, value, note) => el('div', { class: 'kpi' }, [el('p', { class: 'kpi__label', text: label }), el('p', { class: 'kpi__value', text: value }), note ? el('p', { class: 'kpi__note', text: note }) : null]);
   qs('[data-kpis]').replaceChildren(
-    kpi('فروش نمونه', formatToman(sold.reduce((s, o) => s + o.total, 0)), 'بدون سفارش‌های لغوشده'),
-    kpi('تعداد سفارش', formatNumber(orders.length), `${formatNumber(orders.filter((o) => o.status === 'new').length)} سفارش جدید`),
-    kpi('محصولات فعال', formatNumber(products.length)),
-    kpi('نیازمند توجه', formatNumber(low + out), `${formatNumber(low)} کم‌موجود · ${formatNumber(out)} ناموجود`)
+    kpi('Demo sales', formatToman(sold.reduce((s, o) => s + o.total, 0)), 'Excludes cancelled orders'),
+    kpi('Orders', formatNumber(orders.length), `${formatNumber(orders.filter((o) => o.status === 'new').length)} new`),
+    kpi('Active products', formatNumber(products.length)),
+    kpi('Stock alerts', formatNumber(low + out), `${formatNumber(low)} low · ${formatNumber(out)} out of stock`)
   );
 
   const max = Math.max(1, ...ORDER_STATUSES.map((s) => orders.filter((o) => o.status === s.key).length));
@@ -64,7 +64,7 @@ function initDashboard() {
 
   const recent = [...orders].sort((a, b) => b.createdAt - a.createdAt).slice(0, 5);
   qs('[data-recent-orders]').replaceChildren(
-    table(['سفارش', 'مبلغ', 'وضعیت'], recent.map((o) => [el('span', { class: 'ltr', text: o.id }), formatToman(o.total), pill(statusLabel(o.status), orderTone[o.status])]))
+    table(['Order', 'Total', 'Status'], recent.map((o) => [el('span', { class: 'ltr', text: o.id }), formatToman(o.total), pill(statusLabel(o.status), orderTone[o.status])]))
   );
 }
 
@@ -89,17 +89,17 @@ function initProducts() {
           class: `switch${p.active ? ' is-on' : ''}`,
           role: 'switch',
           'aria-checked': String(p.active),
-          'aria-label': `فعال بودن ${p.name}`,
+          'aria-label': `Show ${p.name} in the store`,
           onclick: () => {
             store.updateProduct(p.id, { active: !p.active });
-            toast(p.active ? 'محصول غیرفعال شد و در فروشگاه دیده نمی‌شود' : 'محصول فعال شد', 'info');
+            toast(p.active ? 'Product hidden from the store' : 'Product visible in the store', 'info');
             render();
           },
         });
-        const edit = el('button', { type: 'button', class: 'btn btn--ghost btn--sm', text: 'ویرایش', onclick: () => openDialog(p) });
+        const edit = el('button', { type: 'button', class: 'btn btn--ghost btn--sm', text: 'Edit', onclick: () => openDialog(p) });
         return [
           el('span', { class: 'thumb' }, productMedia(p, { width: 36, height: 44 })),
-          el('span', { class: 'ltr strong', text: p.name }),
+          el('span', { class: 'strong', dir: 'auto', text: p.name }),
           categoryTitle(p.category),
           p.strapType ? STRAP_LABELS[p.strapType] : '—',
           formatToman(p.price),
@@ -108,12 +108,12 @@ function initProducts() {
           edit,
         ];
       });
-    tableBox.replaceChildren(table(['', 'نام', 'دسته', 'بند', 'قیمت', 'موجودی', 'فعال', ''], rows, { empty: 'محصولی با این فیلتر پیدا نشد.' }));
+    tableBox.replaceChildren(table(['', 'Name', 'Collection', 'Strap', 'Price', 'Stock', 'Active', ''], rows, { empty: 'No products match these filters.' }));
   }
 
   function openDialog(p) {
     editingId = p ? p.id : null;
-    title.textContent = p ? 'ویرایش محصول' : 'افزودن محصول';
+    title.textContent = p ? 'Edit product' : 'Add product';
     form.elements.name.value = p ? p.name : '';
     form.elements.category.value = p ? p.category : 'men';
     form.elements.strapType.value = p?.strapType || '';
@@ -128,21 +128,19 @@ function initProducts() {
     e.preventDefault();
     err.textContent = '';
     const name = form.elements.name.value.trim();
-    // a minus sign must be rejected, not silently dropped (parseAmount keeps digits only)
-    const hasMinus = (v) => /[-−–]/.test(v);
-    const price = hasMinus(form.elements.price.value) ? null : parseAmount(form.elements.price.value);
-    const stock = hasMinus(form.elements.stock.value) ? null : parseAmount(form.elements.stock.value);
-    if (name.length < 2 || name.length > 80) return fail('نام باید بین ۲ تا ۸۰ حرف باشد.', form.elements.name);
-    if (price === null || price <= 0 || price > 10_000_000_000) return fail('قیمت را به‌صورت عدد مثبت وارد کنید.', form.elements.price);
-    if (stock === null || stock > 9999) return fail('موجودی باید عددی بین ۰ تا ۹۹۹۹ باشد.', form.elements.stock);
+    const price = parseAmount(form.elements.price.value);
+    const stock = parseAmount(form.elements.stock.value);
+    if (name.length < 2 || name.length > 80) return fail('Use 2–80 characters for the product name.', form.elements.name);
+    if (price === null || price <= 0 || price > 10_000_000_000) return fail('Enter a whole price from 1 to 10,000,000,000.', form.elements.price);
+    if (stock === null || stock > 9999) return fail('Enter a stock quantity from 0 to 9,999.', form.elements.stock);
     const data = { name, category: form.elements.category.value, strapType: form.elements.strapType.value || null, price, stock };
     if (editingId) {
       store.updateProduct(editingId, data);
-      toast('تغییرات ذخیره شد', 'success');
+      toast('Changes saved', 'success');
     } else {
       const id = `custom-${Date.now().toString(36)}`;
       store.addProduct({ id, slug: id, brand: null, image: null, description: null, active: true, ...data });
-      toast('محصول اضافه شد', 'success');
+      toast('Product added', 'success');
     }
     dialog.close();
     render();
@@ -165,22 +163,22 @@ function initInventory() {
   function render() {
     const rows = allProducts().map((p) => {
       const status = el('span', {}, stockPill(p.stock));
-      const input = el('input', { class: 'stock-input', type: 'number', min: '0', max: '9999', value: String(p.stock), 'aria-label': `موجودی ${p.name}`, inputmode: 'numeric' });
+      const input = el('input', { class: 'stock-input', type: 'number', min: '0', max: '9999', value: String(p.stock), 'aria-label': `Stock for ${p.name}`, inputmode: 'numeric' });
       input.addEventListener('change', () => {
         const n = Number(input.value);
         if (!Number.isInteger(n) || n < 0 || n > 9999) {
           input.value = String(p.stock);
-          toast('موجودی باید عدد صحیح بین ۰ تا ۹۹۹۹ باشد', 'error');
+          toast('Enter a whole stock quantity from 0 to 9,999.', 'error');
           return;
         }
         store.updateProduct(p.id, { stock: n });
         p.stock = n;
         status.replaceChildren(stockPill(n));
-        toast('موجودی ذخیره شد', 'success');
+        toast('Stock updated', 'success');
       });
-      return [el('span', { class: 'ltr strong', text: p.name }), categoryTitle(p.category), input, status, p.active ? 'فعال' : 'غیرفعال'];
+      return [el('span', { class: 'strong', dir: 'auto', text: p.name }), categoryTitle(p.category), input, status, p.active ? 'Active' : 'Inactive'];
     });
-    box.replaceChildren(table(['نام', 'دسته', 'موجودی', 'وضعیت', 'نمایش'], rows));
+    box.replaceChildren(table(['Name', 'Collection', 'Stock', 'Status', 'Visibility'], rows));
   }
   render();
 }
@@ -198,24 +196,24 @@ function initOrders() {
     const rows = orders.map((o) => {
       const select = el(
         'select',
-        { class: 'status-select', 'aria-label': `وضعیت سفارش ${o.id}` },
+        { class: 'status-select', 'aria-label': `Status for order ${o.id}` },
         ORDER_STATUSES.map((s) => el('option', { value: s.key, text: s.label, selected: s.key === o.status }))
       );
       select.addEventListener('change', () => {
         store.setOrderStatus(o.id, select.value);
-        toast(`وضعیت ${o.id} به «${statusLabel(select.value)}» تغییر کرد`, 'success');
+        toast(`Order ${o.id} updated to ${statusLabel(select.value)}.`, 'success');
         render();
       });
       return [
         el('span', { class: 'ltr strong', text: o.id }),
         el('span', { class: 'ltr', text: maskPhone(o.phone) }),
-        el('span', { class: 'items', text: o.items.map((i) => `${i.name} × ${formatNumber(i.qty)}`).join('، ') }),
+        el('span', { class: 'items', text: o.items.map((i) => `${i.name} × ${formatNumber(i.qty)}`).join(', ') }),
         formatToman(o.total),
         formatDate(o.createdAt),
         el('span', { class: 'status-cell' }, [pill(statusLabel(o.status), orderTone[o.status]), select]),
       ];
     });
-    box.replaceChildren(table(['سفارش', 'مشتری', 'اقلام', 'مبلغ', 'تاریخ', 'وضعیت'], rows, { empty: 'سفارشی با این وضعیت وجود ندارد.' }));
+    box.replaceChildren(table(['Order', 'Customer', 'Items', 'Total', 'Date', 'Status'], rows, { empty: 'No orders match this status.' }));
   }
   filter.addEventListener('change', render);
   render();
